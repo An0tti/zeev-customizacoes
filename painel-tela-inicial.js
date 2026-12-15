@@ -1,4 +1,4 @@
-// Painel pessoal na tela "Iniciar aplicativos" (v0.3 - textos revisados)
+// Painel pessoal na tela "Iniciar aplicativos" (v0.4 - somente cards)
 // Destino: Configurar > Personalização > Código customizado, dentro de <script>
 // Roda em todas as páginas, por isso só age em /my/services
 (function () {
@@ -12,7 +12,6 @@
 
     var ID_PAINEL = "painel-vitru-home";
     var MAX_PAGINAS = 10;
-    var TOP_APPS = 3;
 
     function buscar(url) {
         return fetch(url, { credentials: "include", headers: { accept: "application/json" } })
@@ -126,61 +125,12 @@
             return !i.active && i.endDateTime && new Date(i.endDateTime).getTime() >= limite30;
         }).length;
 
-        // Tarefas por aplicativo (top 6), separando no prazo e em atraso
-        var porApp = {};
-        tarefas.forEach(function (t) {
-            var n = nomeApp(t);
-            porApp[n] = porApp[n] || { ok: 0, atraso: 0 };
-            if (t.late) {
-                porApp[n].atraso++;
-            } else {
-                porApp[n].ok++;
-            }
-        });
-        var apps = Object.keys(porApp).map(function (n) {
-            return { nome: n, ok: porApp[n].ok, atraso: porApp[n].atraso, total: porApp[n].ok + porApp[n].atraso };
-        }).sort(function (a, b) { return b.total - a.total; });
-        var maxApp = apps.length ? apps[0].total : 1;
-        var linhas = apps.slice(0, TOP_APPS).map(function (a) {
-            var detalhe = a.atraso ? " (" + a.atraso + " atrasada" + (a.atraso > 1 ? "s" : "") + ")" : "";
-            return '<div class="pv-linha"><div class="pv-cab"><span class="pv-nome" title="' + esc(a.nome) + '">' + esc(a.nome) + '</span><span class="pv-val"><b>' + a.total + "</b>" + detalhe + '</span></div><div class="pv-trilha" style="width:' + Math.max(4, a.total / maxApp * 100) + '%"><div class="pv-ok" style="flex:' + a.ok + '"></div><div class="pv-atraso" style="flex:' + a.atraso + '"></div></div></div>';
-        }).join("");
-        if (apps.length > TOP_APPS) {
-            var resto = apps.slice(TOP_APPS).reduce(function (s, a) { return s + a.total; }, 0);
-            linhas += '<div class="pv-mais">Outros ' + (apps.length - TOP_APPS) + " aplicativos: " + resto + " tarefa" + (resto > 1 ? "s" : "") + "</div>";
-        }
-
-        // Idade das tarefas pendentes
-        var faixas = [
-            { rot: "até 2 dias", min: 0, max: 2, n: 0 },
-            { rot: "3 a 7", min: 3, max: 7, n: 0 },
-            { rot: "8 a 15", min: 8, max: 15, n: 0 },
-            { rot: "16 a 30", min: 16, max: 30, n: 0 },
-            { rot: "mais de 30", min: 31, max: 99999, n: 0 }
-        ];
-        tarefas.forEach(function (t) {
-            var d = diasDesde(t.startDateTime);
-            faixas.forEach(function (f) {
-                if (d >= f.min && d <= f.max) {
-                    f.n++;
-                }
-            });
-        });
-        var maxF = Math.max.apply(null, faixas.map(function (f) { return f.n; }).concat([1]));
-        var colunas = faixas.map(function (f) {
-            return "<div><span>" + f.n + '</span><em class="' + (f.min > 15 ? "pv-velha" : "") + '" style="height:' + (f.n / maxF * 75) + '%"></em><small>' + f.rot + "</small></div>";
-        }).join("");
-
         return '<div class="pv-cards">' +
             card("Para eu atender", tarefas.length, atrasadas ? "<b>" + atrasadas + " atrasada" + (atrasadas > 1 ? "s" : "") + "</b>" : "nenhuma atrasada", "/my/tasks") +
             card("Aguardam minha resposta", comigo.length, "solicitações que abri", "/my/tasks") +
             card("Aguardam outras pessoas", aguardando, "solicitações que abri", "/report/my") +
             card("Concluídas em 30 dias", concluidas30, "solicitações que abri", "/report/my") +
-            '</div><div class="pv-graficos">' +
-            '<div class="pv-box"><div class="pv-tit"><span>Onde estão minhas tarefas</span><a href="/my/tasks">Ver todas</a></div>' + (linhas || '<div class="pv-mais">Nenhuma tarefa pendente.</div>') +
-            '<div class="pv-leg"><span><i class="pv-ok"></i>No prazo</span><span><i class="pv-atraso"></i>Atrasadas</span></div></div>' +
-            '<div class="pv-box"><div class="pv-tit"><span>Há quantos dias estão comigo</span></div><div class="pv-col">' + colunas + "</div></div>" +
-            "</div>";
+            '</div>';
     }
 
     function iniciar() {

@@ -1,0 +1,7 @@
+{
+    "ativo": false,
+    "rotulo": "AVISO",
+    "titulo": "Título do aviso",
+    "texto": "Escreva aqui o texto do aviso. Para mostrar, troque ativo para true e salve o arquivo no repositório.",
+    "link": { "texto": "Saiba mais", "url": "" }
+}

@@ -1,4 +1,4 @@
-// Tela inicial mais amigavel (Iniciar aplicativos) - v0.2 protótipo
+// Tela inicial mais amigavel (Iniciar aplicativos) - v0.3 protótipo
 // Destino: arquivo carregado pelo Código customizado da Zeev.
 // Roda em todas as páginas, por isso só age em /my/services.
 (function () {
@@ -109,9 +109,21 @@
             p + " .ta-area.ta-on{border-color:#2a78c7;background:#eef5fc}",
             p + " .ta-area i{font-style:normal;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:1.05rem;flex:none}",
             p + " .ta-area span{font-size:.84rem;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+            ".app-card{border-radius:16px;border:1px solid #e6e6ee;box-shadow:none;transition:box-shadow .15s,transform .15s,border-color .15s}",
+            ".app-card:not(.app-card-create):hover{box-shadow:0 8px 22px rgba(30,30,60,.09);transform:translateY(-2px);border-color:var(--ta-cor,#2a78c7)}",
+            ".app-card:not(.app-card-create) .card-body{display:flex;flex-direction:column;gap:.6rem;padding:1rem 1.1rem}",
+            ".app-card:not(.app-card-create) .card-header-section{display:grid;grid-template-columns:44px 1fr;column-gap:.8rem;row-gap:.25rem;align-items:center;padding-right:1.6rem}",
+            ".app-card:not(.app-card-create) .app-card-type-icon{grid-row:1 / span 2;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin:0}",
+            ".app-card:not(.app-card-create) .card-title{margin:0;font-size:.98rem;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+            ".app-card .card-title-version{display:none}",
+            ".app-card:not(.app-card-create) .card-meta-row{display:flex;flex-wrap:wrap;gap:.3rem;margin:0}",
+            ".app-card .team-tag{max-width:100%!important;font-size:.72rem}",
+            ".app-card:not(.app-card-create) .card-description-section{flex:1}",
+            ".app-card:not(.app-card-create) .card-text{font-size:.86rem;line-height:1.45;color:#55556a;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}",
+            ".app-card .card-text.ta-sem-desc{color:#8a8aa0;font-style:italic}",
+            ".app-card:not(.app-card-create) .card-actions{margin-top:auto}",
             ".app-card .btn-open-request{background:#2a78c7;border-color:#2a78c7;color:#fff;font-weight:600}",
             ".app-card .btn-open-request:hover{background:#1f5f9f;border-color:#1f5f9f;color:#fff}",
-            ".app-card{border-radius:16px}",
             p + " .ta-ajuda{margin-top:1.2rem;background:#fff;border:1px solid #e6e6ee;border-radius:16px;padding:.9rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;font-size:.9rem}",
             p + " .ta-ajuda a{color:#2a78c7;font-weight:600;text-decoration:none;cursor:pointer}"
         ].join("\n");
@@ -139,7 +151,40 @@
         }
     }
 
+    function ajustarCards() {
+        document.querySelectorAll("#appsResultsPane .app-card:not(.app-card-create)").forEach(function (card) {
+            if (card.dataset.taCard) {
+                return;
+            }
+            card.dataset.taCard = "1";
+            var icone = card.querySelector(".app-card-type-icon");
+            if (icone && icone.style.color) {
+                card.style.setProperty("--ta-cor", icone.style.color);
+            }
+            var texto = card.querySelector(".card-text");
+            if (!texto || !texto.textContent.trim()) {
+                var secao = card.querySelector(".card-description-section");
+                if (!secao) {
+                    secao = document.createElement("div");
+                    secao.className = "card-description-section";
+                    var acoes = card.querySelector(".card-actions");
+                    if (acoes) {
+                        acoes.parentNode.insertBefore(secao, acoes);
+                    }
+                }
+                if (!texto) {
+                    texto = document.createElement("p");
+                    texto.className = "card-text";
+                    secao.appendChild(texto);
+                }
+                texto.classList.add("ta-sem-desc");
+                texto.textContent = "Clique em Solicitar para ver os detalhes.";
+            }
+        });
+    }
+
     function limparDescricoes() {
+        ajustarCards();
         var textos = document.querySelectorAll("#appsResultsPane .card-text");
         textos.forEach(function (p) {
             if (p.dataset.taLimpo) {

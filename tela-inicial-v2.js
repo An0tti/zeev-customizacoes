@@ -402,11 +402,19 @@
     function resumoSubtitulo(tarefas) {
         var fim = limiteUteis(5).getTime();
         var semana = tarefas.filter(function (t) {
-            return t.expirationDateTime && new Date(t.expirationDateTime).getTime() <= fim;
+            return !t.late && t.expirationDateTime && new Date(t.expirationDateTime).getTime() <= fim;
         }).length;
+        var atrasadas = tarefas.filter(function (t) { return t.late; }).length;
         var txt = "Você tem " + tarefas.length + " " + plural(tarefas.length, "tarefa aguardando", "tarefas aguardando") + " você";
+        var extras = [];
+        if (atrasadas) {
+            extras.push(atrasadas + " " + plural(atrasadas, "atrasada", "atrasadas"));
+        }
         if (semana) {
-            txt += " e " + semana + " com prazo nesta semana";
+            extras.push(semana + " com prazo nesta semana");
+        }
+        if (extras.length) {
+            txt += ", sendo " + extras.join(" e ");
         }
         return txt + ".";
     }

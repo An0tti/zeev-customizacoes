@@ -1,4 +1,4 @@
-// Tela inicial mais amigavel (Iniciar aplicativos) - v0.3 protótipo
+// Tela inicial mais amigavel (Iniciar aplicativos) - v0.4 protótipo
 // Destino: arquivo carregado pelo Código customizado da Zeev.
 // Roda em todas as páginas, por isso só age em /my/services.
 (function () {
@@ -118,10 +118,13 @@
             ".app-card .card-title-version{display:none}",
             ".app-card:not(.app-card-create) .card-meta-row{display:flex;flex-wrap:wrap;gap:.3rem;margin:0}",
             ".app-card .team-tag{max-width:100%!important;font-size:.72rem}",
-            ".app-card:not(.app-card-create) .card-description-section{flex:1}",
-            ".app-card:not(.app-card-create) .card-text{font-size:.86rem;line-height:1.45;color:#55556a;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}",
+            ".app-card:not(.app-card-create) .card-header-section{grid-template-columns:44px minmax(0,1fr)!important}",
+            ".app-card:not(.app-card-create) .card-meta-row{min-width:0}",
+            ".app-card .team-tag{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+            ".app-card:not(.app-card-create) .card-description-section{flex:1 0 auto!important;height:auto!important;max-height:none!important;overflow:visible!important}",
+            ".app-card:not(.app-card-create) .card-text{font-size:.86rem;line-height:1.45;color:#55556a;margin:0;display:-webkit-box;-webkit-line-clamp:3!important;-webkit-box-orient:vertical;overflow:hidden;max-height:none!important}",
             ".app-card .card-text.ta-sem-desc{color:#8a8aa0;font-style:italic}",
-            ".app-card:not(.app-card-create) .card-actions{margin-top:auto}",
+            ".app-card:not(.app-card-create) .card-actions{max-height:none!important;height:auto!important;opacity:1!important;overflow:visible!important;margin-top:auto!important}",
             ".app-card .btn-open-request{background:#2a78c7;border-color:#2a78c7;color:#fff;font-weight:600}",
             ".app-card .btn-open-request:hover{background:#1f5f9f;border-color:#1f5f9f;color:#fff}",
             p + " .ta-ajuda{margin-top:1.2rem;background:#fff;border:1px solid #e6e6ee;border-radius:16px;padding:.9rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;font-size:.9rem}",

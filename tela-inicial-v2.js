@@ -1,4 +1,4 @@
-// Tela inicial da Zeev - painel Início + Catálogo de serviços - v1.0 protótipo
+// Tela inicial da Zeev - painel Início + Catálogo de serviços - v1.1 protótipo
 // Destino: arquivo carregado pelo Código customizado da Zeev.
 // Roda em todas as páginas, por isso só age em /my/services.
 (function () {
@@ -9,6 +9,8 @@
         return;
     }
     window.__telaV2Iniciada = true;
+    window.__telaAmigavelIniciada = true;
+    window.__painelVitruIniciado = true;
 
     var ID = "ta2";
     var MAX_PAGINAS = 10;
@@ -192,6 +194,18 @@
             "#" + ID + "-cat .ta2-area span{font-size:.84rem;font-weight:600;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"
         ].join("\n");
         document.head.appendChild(s);
+    }
+
+    function limparLegado() {
+        ["tela-amigavel", "tela-amigavel-css", "painel-vitru-home", "painel-vitru-home-css"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.remove();
+            }
+        });
+        document.querySelectorAll(".ta-sub").forEach(function (el) {
+            el.remove();
+        });
     }
 
     function ler(chave) {
@@ -484,6 +498,15 @@
             return true;
         }
         injetarCss();
+        limparLegado();
+        var contaLimpeza = 0;
+        var limpeza = setInterval(function () {
+            limparLegado();
+            contaLimpeza++;
+            if (contaLimpeza > 20) {
+                clearInterval(limpeza);
+            }
+        }, 500);
 
         var nome = (h2.textContent.match(/(?:Ol[aá]|Bom dia|Boa tarde|Boa noite),\s*(.+)$/i) || [])[1] || "";
         var hora = new Date().getHours();

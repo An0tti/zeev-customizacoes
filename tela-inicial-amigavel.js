@@ -1,4 +1,4 @@
-// Tela inicial mais amigavel (Iniciar aplicativos) - v0.4 protótipo
+// Tela inicial mais amigavel (Iniciar aplicativos) - v0.5 protótipo
 // Destino: arquivo carregado pelo Código customizado da Zeev.
 // Roda em todas as páginas, por isso só age em /my/services.
 (function () {
@@ -125,6 +125,18 @@
             ".app-card:not(.app-card-create) .card-text{font-size:.86rem;line-height:1.45;color:#55556a;margin:0;display:-webkit-box;-webkit-line-clamp:3!important;-webkit-box-orient:vertical;overflow:hidden;max-height:none!important}",
             ".app-card .card-text.ta-sem-desc{color:#8a8aa0;font-style:italic}",
             ".app-card:not(.app-card-create) .card-actions{max-height:none!important;height:auto!important;opacity:1!important;overflow:visible!important;margin-top:auto!important}",
+            "#appsResultsPane .app-card-item{height:auto!important}",
+            ".app-card:not(.app-card-create){height:auto!important;min-height:100%;overflow:hidden}",
+            ".app-card:not(.app-card-create) .card-body{padding:0!important;gap:0!important;height:auto!important;min-height:100%}",
+            ".app-card:not(.app-card-create) .card-header-section{background:var(--ta-bg,#eceef3);padding:1rem 1.1rem!important;display:grid!important;grid-template-columns:52px minmax(0,1fr)!important;column-gap:.85rem!important;align-items:center}",
+            ".app-card:not(.app-card-create) .app-card-type-icon{width:52px!important;height:52px!important;border-radius:16px!important;background:#fff!important;box-shadow:0 2px 8px rgba(0,0,0,.08)}",
+            ".app-card:not(.app-card-create) .app-card-type-icon svg{width:26px;height:26px}",
+            ".app-card:not(.app-card-create) .card-title{font-size:1rem!important}",
+            ".app-card:not(.app-card-create) .team-tag{background:rgba(255,255,255,.75)!important;border:0!important;color:#3a3a50!important}",
+            ".app-card:not(.app-card-create) .card-description-section{padding:.9rem 1.1rem 0!important}",
+            ".app-card:not(.app-card-create) .card-actions{padding:.8rem 1.1rem 1.1rem!important}",
+            ".app-card:not(.app-card-create) .btn-open-request{width:100%;background:var(--ta-cor,#2a78c7)!important;border-color:var(--ta-cor,#2a78c7)!important;border-radius:999px!important}",
+            ".app-card:not(.app-card-create) .btn-open-request:hover{filter:brightness(.9)}",
             ".app-card .btn-open-request{background:#2a78c7;border-color:#2a78c7;color:#fff;font-weight:600}",
             ".app-card .btn-open-request:hover{background:#1f5f9f;border-color:#1f5f9f;color:#fff}",
             p + " .ta-ajuda{margin-top:1.2rem;background:#fff;border:1px solid #e6e6ee;border-radius:16px;padding:.9rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;font-size:.9rem}",
@@ -161,8 +173,9 @@
             }
             card.dataset.taCard = "1";
             var icone = card.querySelector(".app-card-type-icon");
-            if (icone && icone.style.color) {
-                card.style.setProperty("--ta-cor", icone.style.color);
+            if (icone) {
+                card.style.setProperty("--ta-cor", icone.style.color || "#2a78c7");
+                card.style.setProperty("--ta-bg", icone.style.backgroundColor || "#eceef3");
             }
             var texto = card.querySelector(".card-text");
             if (!texto || !texto.textContent.trim()) {

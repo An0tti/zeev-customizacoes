@@ -1,4 +1,4 @@
-// Tela inicial mais amigavel (Iniciar aplicativos) - v0.1 protótipo
+// Tela inicial mais amigavel (Iniciar aplicativos) - v0.2 protótipo
 // Destino: arquivo carregado pelo Código customizado da Zeev.
 // Roda em todas as páginas, por isso só age em /my/services.
 (function () {
@@ -160,7 +160,7 @@
 
     function montarAreas(container) {
         var pills = document.querySelectorAll(".filter-pill");
-        var html = "";
+        var html = '<button type="button" class="ta-area" data-filtro="all" title="Mostrar todos os aplicativos"><i style="background:#eceef3">🗃️</i><span>Todas as categorias</span></button>';
         pills.forEach(function (b) {
             var f = b.dataset.filter;
             if (f === "all" || f === "favorites") {
@@ -232,7 +232,7 @@
             var atalho = e.target.closest(".ta-atalho[data-filtro]");
             if (area) {
                 var ativa = area.classList.contains("ta-on");
-                clicarPill(ativa ? "all" : area.dataset.filtro);
+                clicarPill(ativa || area.dataset.filtro === "all" ? "all" : area.dataset.filtro);
                 setTimeout(sincronizarAreas, 50);
             } else if (atalho) {
                 clicarPill(atalho.dataset.filtro);

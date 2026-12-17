@@ -1,4 +1,4 @@
-// Painel Vitru na tela "Iniciar aplicativos" do Zeev (v1.2-compacto: gráficos reduzidos e abertura de solicitação em destaque)
+// Painel Vitru na tela "Iniciar aplicativos" do Zeev (v1.3-compacto: painel enxuto para os cards de aplicativos aparecerem na primeira tela)
 // Carregar em Configurar > Personalização > Código customizado:
 // Protótipo publicado em https://an0tti.github.io/zeev-customizacoes/painel-vitru-home-compacto.js
 // Não carregar junto com tela-inicial-v2.js, tela-inicial-amigavel.js ou painel-tela-inicial.js:
@@ -21,7 +21,7 @@
         porPagina: 100,
         // cacheMs evita refazer as chamadas a cada volta para a home
         cacheMs: 2 * 60 * 1000,
-        itensFila: 5,
+        itensFila: 4,
         // larguraTotal libera a coluna estreita em que o Zeev centraliza a lista
         larguraTotal: true
     };
@@ -339,7 +339,7 @@
                 '<span class="vh-dias' + (t.late ? "" : " vh-dias-ok") + '">' + plural(d, "dia", "dias") + "</span>" +
             "</a>";
         }).join("");
-        return '<section class="vh-box">' +
+        return '<section class="vh-box vh-box-fila">' +
             '<div class="vh-box-topo"><h3>' + (c.filaEhAtraso ? "Precisam da sua ação primeiro" : "Tarefas mais antigas") + "</h3>" +
             '<a class="vh-link" href="/my/tasks">Ver todas as ' + plural(c.total, "tarefa", "tarefas") + "</a></div>" +
             itens + "</section>";
@@ -376,8 +376,7 @@
         var c = calcular();
         painel.innerHTML = htmlCabecalho(c) +
             '<div class="vh-corpo">' +
-                '<div class="vh-grade">' + htmlApps(c) + htmlIdade(c) + "</div>" +
-                htmlFila(c) +
+                '<div class="vh-grade">' + htmlApps(c) + htmlFila(c) + htmlIdade(c) + "</div>" +
                 htmlAbrir() +
             "</div>";
     }
@@ -488,6 +487,43 @@
             P + " .vh-abrir-busca input{flex:1;min-width:0;font-family:inherit;font-size:14px;padding:11px 14px;border:1px solid var(--vh-borda);border-radius:10px;background:#fff}",
             P + " .vh-abrir-busca input:focus{outline:2px solid var(--vh-amarelo);outline-offset:1px}",
             P + " .vh-abrir-busca button{font-family:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:0 18px;background:var(--vh-navy);color:#fff;cursor:pointer;white-space:nowrap}",
+            P + " .vh-hero{padding:18px 24px 38px;gap:12px;border-radius:16px}",
+            P + " .vh-ast-g{width:300px;height:300px;right:-60px}",
+            P + " .vh-data{font-size:11px;margin-bottom:2px}",
+            P + " .vh-ola{font-size:24px}",
+            P + " .vh-resumo{font-size:13px;margin-top:2px}",
+            P + " .vh-topo{align-items:center;gap:12px}",
+            P + " .vh-topo-filtros{margin-top:-4px}",
+            P + " .vh-chip," + P + " .vh-select{min-height:28px;font-size:12px;padding:0 11px}",
+            P + " .vh-nova{font-size:14px;padding:10px 18px;align-self:center}",
+            P + " .vh-cards{gap:10px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}",
+            P + " .vh-card{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 10px;padding:10px 14px;border-radius:12px}",
+            P + " .vh-c-rot{flex:1 1 100%;font-size:12px}",
+            P + " .vh-c-num{font-size:26px}",
+            P + " .vh-c-linha{gap:8px}",
+            P + " .vh-c-alerta{font-size:12px}",
+            P + " .vh-c-barra{flex:1 1 100%;height:4px;margin-top:2px}",
+            P + " .vh-c-sub{font-size:11px;flex:1 1 0;min-width:0}",
+            P + " .vh-card-dest .vh-c-sub{flex:1 1 100%}",
+            P + " .vh-corpo{margin-top:-22px;padding:0 12px;gap:10px}",
+            P + " .vh-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(200px,.55fr);gap:10px;align-items:stretch}",
+            P + " .vh-box{padding:12px 16px;gap:6px}",
+            P + " .vh-box h3{font-size:13.5px}",
+            P + " .vh-linha{grid-template-columns:minmax(0,150px) minmax(0,1fr) 24px;font-size:12px}",
+            P + " .vh-cols{height:70px}",
+            P + " .vh-box-fila .vh-link{font-size:12px}",
+            P + " .vh-item{grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:5px 10px;border-radius:8px}",
+            P + " .vh-item .vh-i-etapa{display:none}",
+            P + " .vh-prot{font-size:11.5px}",
+            P + " .vh-i-app{font-size:12.5px}",
+            P + " .vh-dias{font-size:11px;padding:2px 8px}",
+            P + " .vh-abrir{padding:10px 16px;gap:12px;border-radius:12px}",
+            P + " .vh-abrir h3{font-size:15px}",
+            P + " .vh-abrir p{font-size:12px;margin-top:2px}",
+            P + " .vh-abrir-busca input{padding:8px 12px;font-size:13px}",
+            P + " .vh-abrir-busca button{font-size:13px;padding:0 14px}",
+            "@media (max-width:1100px){" + P + " .vh-grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}" + P + " .vh-box-idade{grid-column:1 / -1}}",
+            "@media (max-width:760px){" + P + " .vh-grade{grid-template-columns:minmax(0,1fr)}}",
             "@media (max-width:700px){" + P + " .vh-hero{padding:24px 20px 48px}" + P + " .vh-corpo{padding:0}" + P + " .vh-item{grid-template-columns:minmax(0,1fr) auto}" + P + " .vh-prot," + P + " .vh-i-etapa{display:none}}",
             "@media (prefers-reduced-motion:reduce){" + P + " .vh-card," + P + " .vh-box," + P + " .vh-item{transition:none}" + P + " .vh-card:hover," + P + " .vh-box:hover{transform:none}}"
         ].join("\n");

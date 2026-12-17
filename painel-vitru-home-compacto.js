@@ -518,6 +518,8 @@
             P + " .vh-i-app{font-size:12.5px}",
             P + " .vh-dias{font-size:11px;padding:2px 8px}",
             P + " .vh-abrir{padding:10px 16px;gap:12px;border-radius:12px}",
+            P + "{margin-bottom:12px}",
+            P + " .vh-nota{font-size:11.5px}",
             P + " .vh-abrir h3{font-size:15px}",
             P + " .vh-abrir p{font-size:12px;margin-top:2px}",
             P + " .vh-abrir-busca input{padding:8px 12px;font-size:13px}",

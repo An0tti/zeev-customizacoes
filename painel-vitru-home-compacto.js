@@ -1,4 +1,4 @@
-// Painel Vitru na tela "Iniciar aplicativos" do Zeev (v1.1-compacto: gráficos reduzidos)
+// Painel Vitru na tela "Iniciar aplicativos" do Zeev (v1.2-compacto: gráficos reduzidos e abertura de solicitação em destaque)
 // Carregar em Configurar > Personalização > Código customizado:
 // Protótipo publicado em https://an0tti.github.io/zeev-customizacoes/painel-vitru-home-compacto.js
 // Não carregar junto com tela-inicial-v2.js, tela-inicial-amigavel.js ou painel-tela-inicial.js:
@@ -242,6 +242,9 @@
                     '<h2 class="vh-ola">Olá' + (nomeUsuario ? ", " + esc(nomeUsuario) : "") + "</h2>" +
                     '<p class="vh-resumo">' + resumo + "</p>" +
                 "</div>" +
+                '<button type="button" class="vh-nova" data-abrir="1">+ Abrir nova solicitação</button>' +
+                "</div>" +
+                '<div class="vh-topo vh-topo-filtros">' +
                 '<div class="vh-filtros">' +
                     '<span class="vh-rot">Período</span>' + chips +
                     '<label class="vh-rot" for="vh-app">Aplicativo</label>' +
@@ -342,12 +345,40 @@
             itens + "</section>";
     }
 
+    function htmlAbrir() {
+        return '<section class="vh-abrir" id="vh-abrir">' +
+            '<div class="vh-abrir-txt"><h3>Precisa abrir uma solicitação?</h3>' +
+            "<p>Digite o que você precisa ou escolha um serviço na lista logo abaixo.</p></div>" +
+            '<div class="vh-abrir-busca"><input id="vh-abrir-q" type="search" placeholder="Ex.: acesso, estágio, certificado, nota fiscal" autocomplete="off">' +
+            '<button type="button" data-abrir="2">Buscar serviço</button></div>' +
+        "</section>";
+    }
+
+    function irParaCatalogo(texto) {
+        var campo = document.getElementById("appSearchInput");
+        if (!campo) {
+            location.href = "/my/services";
+            return;
+        }
+        if (typeof texto === "string") {
+            campo.value = texto;
+            campo.dispatchEvent(new Event("input", { bubbles: true }));
+            campo.dispatchEvent(new Event("keyup", { bubbles: true }));
+        }
+        var alvo = campo.closest(".search-sticky-container") || campo;
+        alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(function () {
+            campo.focus();
+        }, 400);
+    }
+
     function renderizar() {
         var c = calcular();
         painel.innerHTML = htmlCabecalho(c) +
             '<div class="vh-corpo">' +
                 '<div class="vh-grade">' + htmlApps(c) + htmlIdade(c) + "</div>" +
                 htmlFila(c) +
+                htmlAbrir() +
             "</div>";
     }
 
@@ -447,6 +478,16 @@
             P + " .vh-col-rot{font-size:11px}",
             P + " .vh-nota{font-size:12px}",
             P + " .vh-box:hover{transform:none;box-shadow:0 4px 14px rgba(29,25,52,.08)}",
+            P + " .vh-nova{font-family:inherit;font-size:15px;font-weight:700;border:0;border-radius:12px;padding:12px 20px;background:var(--vh-amarelo);color:var(--vh-navy);cursor:pointer;box-shadow:0 6px 18px rgba(254,197,62,.35);align-self:flex-start}",
+            P + " .vh-nova:hover{background:#ffd666}",
+            P + " .vh-topo-filtros{justify-content:flex-start;margin-top:-10px}",
+            P + " .vh-abrir{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:#fff8e6;border:2px solid var(--vh-amarelo);border-radius:16px;padding:18px 22px}",
+            P + " .vh-abrir h3{font-size:18px;font-weight:700}",
+            P + " .vh-abrir p{font-size:13px;color:var(--vh-cinza);margin-top:4px}",
+            P + " .vh-abrir-busca{display:flex;gap:8px;flex:1 1 380px;max-width:560px}",
+            P + " .vh-abrir-busca input{flex:1;min-width:0;font-family:inherit;font-size:14px;padding:11px 14px;border:1px solid var(--vh-borda);border-radius:10px;background:#fff}",
+            P + " .vh-abrir-busca input:focus{outline:2px solid var(--vh-amarelo);outline-offset:1px}",
+            P + " .vh-abrir-busca button{font-family:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:0 18px;background:var(--vh-navy);color:#fff;cursor:pointer;white-space:nowrap}",
             "@media (max-width:700px){" + P + " .vh-hero{padding:24px 20px 48px}" + P + " .vh-corpo{padding:0}" + P + " .vh-item{grid-template-columns:minmax(0,1fr) auto}" + P + " .vh-prot," + P + " .vh-i-etapa{display:none}}",
             "@media (prefers-reduced-motion:reduce){" + P + " .vh-card," + P + " .vh-box," + P + " .vh-item{transition:none}" + P + " .vh-card:hover," + P + " .vh-box:hover{transform:none}}"
         ].join("\n");
@@ -497,6 +538,25 @@
 
     function ligarEventos() {
         painel.addEventListener("click", function (e) {
+            var abrir = e.target.closest("[data-abrir]");
+            if (abrir) {
+                if (abrir.getAttribute("data-abrir") === "1") {
+                    var faixa = document.getElementById("vh-abrir");
+                    if (faixa) {
+                        faixa.scrollIntoView({ behavior: "smooth", block: "center" });
+                        setTimeout(function () {
+                            var q = document.getElementById("vh-abrir-q");
+                            if (q) {
+                                q.focus();
+                            }
+                        }, 400);
+                    }
+                } else {
+                    var q2 = document.getElementById("vh-abrir-q");
+                    irParaCatalogo(q2 ? q2.value : "");
+                }
+                return;
+            }
             var b = e.target.closest("[data-periodo],[data-atraso]");
             if (!b) {
                 return;
@@ -511,6 +571,11 @@
                 ? '[data-periodo="' + estado.periodo + '"]' : "[data-atraso]");
             if (foco) {
                 foco.focus();
+            }
+        });
+        painel.addEventListener("keydown", function (e) {
+            if (e.target.id === "vh-abrir-q" && e.key === "Enter") {
+                irParaCatalogo(e.target.value);
             }
         });
         painel.addEventListener("change", function (e) {

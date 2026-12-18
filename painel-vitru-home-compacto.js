@@ -1,4 +1,4 @@
-// Painel Vitru na tela "Iniciar aplicativos" do Zeev (v1.3-compacto: painel enxuto para os cards de aplicativos aparecerem na primeira tela)
+// Painel Vitru na tela "Iniciar aplicativos" do Zeev (v1.4-compacto: só o topo com números e o botão de abrir solicitação)
 // Carregar em Configurar > Personalização > Código customizado:
 // Protótipo publicado em https://an0tti.github.io/zeev-customizacoes/painel-vitru-home-compacto.js
 // Não carregar junto com tela-inicial-v2.js, tela-inicial-amigavel.js ou painel-tela-inicial.js:
@@ -374,11 +374,7 @@
 
     function renderizar() {
         var c = calcular();
-        painel.innerHTML = htmlCabecalho(c) +
-            '<div class="vh-corpo">' +
-                '<div class="vh-grade">' + htmlApps(c) + htmlFila(c) + htmlIdade(c) + "</div>" +
-                htmlAbrir() +
-            "</div>";
+        painel.innerHTML = htmlCabecalho(c);
     }
 
     // ---------- CSS ----------
@@ -519,6 +515,7 @@
             P + " .vh-dias{font-size:11px;padding:2px 8px}",
             P + " .vh-abrir{padding:10px 16px;gap:12px;border-radius:12px}",
             P + "{margin-bottom:12px}",
+            P + " .vh-hero{padding-bottom:18px}",
             P + " .vh-nota{font-size:11.5px}",
             P + " .vh-abrir h3{font-size:15px}",
             P + " .vh-abrir p{font-size:12px;margin-top:2px}",
@@ -588,6 +585,8 @@
                                 q.focus();
                             }
                         }, 400);
+                    } else {
+                        irParaCatalogo();
                     }
                 } else {
                     var q2 = document.getElementById("vh-abrir-q");

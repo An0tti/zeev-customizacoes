@@ -1,4 +1,4 @@
-// Painel Vitru na tela "Iniciar aplicativos" do Zeev (v1.4-compacto: só o topo com números e o botão de abrir solicitação)
+// Painel Vitru na tela "Iniciar aplicativos" do Zeev (v1.5-compacto: só o topo; filtro de aplicativo com busca digitada)
 // Carregar em Configurar > Personalização > Código customizado:
 // Protótipo publicado em https://an0tti.github.io/zeev-customizacoes/painel-vitru-home-compacto.js
 // Não carregar junto com tela-inicial-v2.js, tela-inicial-amigavel.js ou painel-tela-inicial.js:
@@ -30,6 +30,9 @@
     var dados = null;
     var painel = null;
     var nomeUsuario = "";
+    var opcoesApp = [];
+    var listaApp = null;
+    var marcadoApp = -1;
 
     // ---------- Dados ----------
 
@@ -227,9 +230,8 @@
             return '<button type="button" class="vh-chip" data-periodo="' + p + '" aria-pressed="' + (estado.periodo === p) + '">' + p + " dias</button>";
         }).join("");
 
-        var opcoes = '<option value="todos">Todos</option>' + c.opcoesApp.map(function (n) {
-            return '<option value="' + esc(n) + '"' + (estado.app === n ? " selected" : "") + ">" + esc(n) + "</option>";
-        }).join("");
+        opcoesApp = c.opcoesApp.slice();
+        var valorApp = estado.app === "todos" ? "" : estado.app;
 
         var pOk = c.total ? (c.total - c.atrasadas) : 0;
 
@@ -247,8 +249,10 @@
                 '<div class="vh-topo vh-topo-filtros">' +
                 '<div class="vh-filtros">' +
                     '<span class="vh-rot">Período</span>' + chips +
-                    '<label class="vh-rot" for="vh-app">Aplicativo</label>' +
-                    '<select id="vh-app" class="vh-select">' + opcoes + "</select>" +
+                    '<label class="vh-rot" for="vh-app-q">Aplicativo</label>' +
+                    '<span class="vh-combo"><input id="vh-app-q" class="vh-select vh-combo-in" type="text" role="combobox" aria-expanded="false" aria-controls="vh-app-lista" autocomplete="off" placeholder="Todos (digite para buscar)" value="' + esc(valorApp) + '">' +
+                    (valorApp ? '<button type="button" class="vh-combo-x" data-limpar-app="1" aria-label="Mostrar todos os aplicativos">×</button>' : "") +
+                    "</span>" +
                     '<button type="button" class="vh-chip" data-atraso="1" aria-pressed="' + estado.soAtraso + '">Só em atraso</button>' +
                 "</div>" +
             "</div>" +
@@ -516,6 +520,17 @@
             P + " .vh-abrir{padding:10px 16px;gap:12px;border-radius:12px}",
             P + "{margin-bottom:12px}",
             P + " .vh-hero{padding-bottom:18px}",
+            P + " .vh-combo{position:relative;display:inline-flex;align-items:center}",
+            P + " .vh-combo-in{cursor:text;width:260px;padding-right:30px}",
+            P + " .vh-combo-in::placeholder{color:#fff;opacity:.85}",
+            P + " .vh-combo-in:focus{outline:2px solid var(--vh-amarelo);outline-offset:1px;background:rgba(255,255,255,.16)}",
+            P + " .vh-combo-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#fff;font-size:16px;line-height:1;cursor:pointer;padding:2px 6px}",
+            "#vh-app-lista{position:fixed;z-index:2000;display:none;margin:0;padding:6px;list-style:none;max-height:280px;overflow:auto;background:#fff;border:1px solid #e4e2ee;border-radius:12px;box-shadow:0 12px 30px rgba(29,25,52,.18);font-size:13px;color:#1d1934;max-width:420px}",
+            "#vh-app-lista li{padding:8px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+            "#vh-app-lista li[data-app]:hover,#vh-app-lista li.vh-li-marcado{background:#f3f1f9}",
+            "#vh-app-lista li[aria-selected=true]{font-weight:600;color:#3b3480}",
+            "#vh-app-lista .vh-li-todos{color:#5d5878;border-bottom:1px solid #efedf5;border-radius:8px 8px 0 0}",
+            "#vh-app-lista .vh-li-vazio{color:#5d5878;cursor:default}",
             P + " .vh-nota{font-size:11.5px}",
             P + " .vh-abrir h3{font-size:15px}",
             P + " .vh-abrir p{font-size:12px;margin-top:2px}",
@@ -571,8 +586,100 @@
 
     // ---------- Montagem ----------
 
+    function semAcento(t) {
+        return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function esconderListaApp() {
+        if (listaApp) {
+            listaApp.style.display = "none";
+        }
+        marcadoApp = -1;
+        var campo = document.getElementById("vh-app-q");
+        if (campo) {
+            campo.setAttribute("aria-expanded", "false");
+        }
+    }
+
+    function mostrarListaApp(campo) {
+        if (!listaApp) {
+            listaApp = document.createElement("ul");
+            listaApp.id = "vh-app-lista";
+            listaApp.setAttribute("role", "listbox");
+            document.body.appendChild(listaApp);
+            listaApp.addEventListener("mousedown", function (e) {
+                var li = e.target.closest("li[data-app]");
+                if (li) {
+                    e.preventDefault();
+                    escolherApp(li.getAttribute("data-app"));
+                }
+            });
+        }
+        var termo = semAcento(campo.value).trim();
+        var achados = opcoesApp.filter(function (n) {
+            return !termo || semAcento(n).indexOf(termo) !== -1;
+        });
+        var itens = ['<li data-app="todos" class="vh-li-todos">Todos os aplicativos</li>'].concat(achados.map(function (n) {
+            return '<li data-app="' + esc(n) + '"' + (estado.app === n ? ' aria-selected="true"' : "") + ">" + esc(n) + "</li>";
+        }));
+        if (!achados.length) {
+            itens.push('<li class="vh-li-vazio">Nenhum aplicativo encontrado</li>');
+        }
+        listaApp.innerHTML = itens.join("");
+        var r = campo.getBoundingClientRect();
+        listaApp.style.left = r.left + "px";
+        listaApp.style.top = (r.bottom + 4) + "px";
+        listaApp.style.minWidth = Math.max(r.width, 260) + "px";
+        listaApp.style.display = "block";
+        marcadoApp = -1;
+        campo.setAttribute("aria-expanded", "true");
+    }
+
+    function moverMarcaApp(passo) {
+        if (!listaApp || listaApp.style.display === "none") {
+            return;
+        }
+        var lis = listaApp.querySelectorAll("li[data-app]");
+        if (!lis.length) {
+            return;
+        }
+        marcadoApp = (marcadoApp + passo + lis.length) % lis.length;
+        lis.forEach(function (li, i) {
+            li.classList.toggle("vh-li-marcado", i === marcadoApp);
+        });
+        lis[marcadoApp].scrollIntoView({ block: "nearest" });
+    }
+
+    function escolherApp(nome) {
+        estado.app = nome || "todos";
+        esconderListaApp();
+        renderizar();
+    }
+
     function ligarEventos() {
+        painel.addEventListener("input", function (e) {
+            if (e.target.id === "vh-app-q") {
+                mostrarListaApp(e.target);
+            }
+        });
+        painel.addEventListener("focusin", function (e) {
+            if (e.target.id === "vh-app-q") {
+                e.target.select();
+                mostrarListaApp(e.target);
+            }
+        });
+        painel.addEventListener("focusout", function (e) {
+            if (e.target.id === "vh-app-q") {
+                setTimeout(esconderListaApp, 150);
+            }
+        });
+        window.addEventListener("scroll", esconderListaApp, true);
+        window.addEventListener("resize", esconderListaApp);
         painel.addEventListener("click", function (e) {
+            if (e.target.closest("[data-limpar-app]")) {
+                escolherApp("todos");
+                return;
+            }
             var abrir = e.target.closest("[data-abrir]");
             if (abrir) {
                 if (abrir.getAttribute("data-abrir") === "1") {
@@ -611,18 +718,31 @@
             }
         });
         painel.addEventListener("keydown", function (e) {
+            if (e.target.id === "vh-app-q") {
+                if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    if (!listaApp || listaApp.style.display === "none") {
+                        mostrarListaApp(e.target);
+                    }
+                    moverMarcaApp(e.key === "ArrowDown" ? 1 : -1);
+                } else if (e.key === "Enter") {
+                    e.preventDefault();
+                    var lis = listaApp ? listaApp.querySelectorAll("li[data-app]") : [];
+                    if (marcadoApp >= 0 && lis[marcadoApp]) {
+                        escolherApp(lis[marcadoApp].getAttribute("data-app"));
+                    } else if (!e.target.value.trim()) {
+                        escolherApp("todos");
+                    } else if (lis.length > 1) {
+                        escolherApp(lis[1].getAttribute("data-app"));
+                    }
+                } else if (e.key === "Escape") {
+                    esconderListaApp();
+                    e.target.blur();
+                }
+                return;
+            }
             if (e.target.id === "vh-abrir-q" && e.key === "Enter") {
                 irParaCatalogo(e.target.value);
-            }
-        });
-        painel.addEventListener("change", function (e) {
-            if (e.target.id === "vh-app") {
-                estado.app = e.target.value;
-                renderizar();
-                var sel = painel.querySelector("#vh-app");
-                if (sel) {
-                    sel.focus();
-                }
             }
         });
     }
